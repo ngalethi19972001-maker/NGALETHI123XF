@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>覓食 MISHI｜今天吃什麼？北北基美食推薦與地圖</title>
+  <meta name="description" content="輸入口味、時段與預算，推薦北北基真實店家與招牌菜，告訴你在哪裡買得到，並在互動式地圖上直接看位置。">
+  <meta name="theme-color" content="#B04726">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="覓食 MISHI｜今天吃什麼？北北基美食推薦與地圖">
+  <meta property="og:description" content="推薦吃什麼、在哪裡買得到，還能在地圖上看到位置。">
+  <meta property="og:image" content="assets/images/hero-food.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23B04726'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white'%3E%E8%A6%85%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header__inner">
+      <a class="brand" href="#home" aria-label="覓食 MISHI 首頁">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M11 4v9a3 3 0 0 0 6 0V4M14 4v24M23 4c-2.5 2-3.5 5-3.5 9s1 5 3.5 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand__text"><strong>覓食</strong><small>MISHI</small></span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="主要導覽">
+        <a href="#home">首頁</a>
+        <a href="#recommend">幫我推薦</a>
+        <a href="#stores">哪裡買得到</a>
+        <a href="#map">店家地圖</a>
+        <a href="#about">資料來源</a>
+      </nav>
+
+      <div class="header__actions">
+        <a class="header-cta" href="#recommend">開始找美食</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 首屏 -->
+    <section class="hero" id="home" data-enter>
+      <img class="hero__img" src="assets/images/hero-food.jpg" alt="擺滿各式料理的餐桌" fetchpriority="high">
+      <div class="hero__shade"></div>
+      <div class="wrap hero__inner">
+        <div class="hero__content">
+          <p class="eyebrow eyebrow--light">北北基真實美食 · AI 推薦 · 地圖定位</p>
+          <h1>今天吃什麼？<br><span>讓覓食幫你決定</span></h1>
+          <p class="hero__lede">選好口味、時段與預算，按下推薦後會請求定位，找出離你最近又對味的真實店家，直接告訴你在哪裡買得到。不喜歡再按一次，就換下一家。</p>
+          <div class="hero__facts">
+            <span>100 家真實店家</span><i></i><span>台北 · 新北 · 基隆</span><i></i><span>互動式地圖</span>
+          </div>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#recommend">開始找美食</a>
+            <a class="btn btn--ghost" href="#map">看店家地圖</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero__scroll" aria-hidden="true"><span></span>向下探索</div>
+    </section>
+
+    <!-- AI 推薦 -->
+    <section class="section section--recommend" id="recommend">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">01 / 智慧推薦</p>
+          <h2>幫你推薦今天吃什麼</h2>
+          <p class="section__lede">回答五個問題並允許定位，我們會依照你目前的位置找出附近最適合的店家，告訴你距離、價錢與地址。</p>
+        </div>
+
+        <div class="recommend-grid">
+          <form class="preference-card" id="preferenceForm" novalidate>
+            <div class="preference-card__top">
+              <h3>你的用餐偏好</h3>
+              <span class="step-pill">5 個條件</span>
+            </div>
+
+            <fieldset class="pref-group">
+              <legend>想吃哪種口味</legend>
+              <div class="pref-options" data-group="flavor">
+                <button type="button" class="pref-option is-active" data-value="清爽" aria-pressed="true">清爽</button>
+                <button type="button" class="pref-option" data-value="濃郁" aria-pressed="false">濃郁</button>
+                <button type="button" class="pref-option" data-value="香辣" aria-pressed="false">香辣</button>
+                <button type="button" class="pref-option" data-value="甜味" aria-pressed="false">甜味</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="pref-group">
+              <legend>用餐時段</legend>
+              <div class="pref-options" data-group="meal">
+                <button type="button" class="pref-option" data-value="早餐" aria-pressed="false">早餐</button>
+                <button type="button" class="pref-option is-active" data-value="午餐" aria-pressed="true">午餐</button>
+                <button type="button" class="pref-option" data-value="晚餐" aria-pressed="false">晚餐</button>
+                <button type="button" class="pref-option" data-value="宵夜" aria-pressed="false">宵夜</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="pref-group">
+              <legend>飲食習慣</legend>
+              <div class="pref-options" data-group="diet">
+                <button type="button" class="pref-option is-active" data-value="不挑" aria-pressed="true">不挑</button>
+                <button type="button" class="pref-option" data-value="素食" aria-pressed="false">素食</button>
+                <button type="button" class="pref-option" data-value="不吃牛" aria-pressed="false">不吃牛</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="pref-group">
+              <legend>預算範圍</legend>
+              <div class="pref-options" data-group="budget">
+                <button type="button" class="pref-option is-active" data-value="low" aria-pressed="true">未滿 200 元</button>
+                <button type="button" class="pref-option" data-value="mid" aria-pressed="false">200–350 元（含）</button>
+                <button type="button" class="pref-option" data-value="high" aria-pressed="false">超過 350 元</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="pref-group">
+              <legend>想在哪個城市</legend>
+              <div class="pref-options" data-group="city">
+                <button type="button" class="pref-option is-active" data-value="全部" aria-pressed="true">全部</button>
+                <button type="button" class="pref-option" data-value="台北" aria-pressed="false">台北</button>
+                <button type="button" class="pref-option" data-value="新北" aria-pressed="false">新北</button>
+                <button type="button" class="pref-option" data-value="基隆" aria-pressed="false">基隆</button>
+              </div>
+            </fieldset>
+
+            <button class="btn btn--primary btn--full" id="recommendBtn" type="submit">推薦今天吃什麼</button>
+            <p class="preference-card__note">按下推薦時瀏覽器會詢問是否允許定位；拒絕也沒關係，仍會依上面條件推薦。</p>
+          </form>
+
+          <div class="result-card" id="resultCard" aria-live="polite">
+            <div class="result-empty" id="resultEmpty">
+              <div class="result-empty__plate" aria-hidden="true">
+                <svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="60" r="30" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6"/><path d="M45 58c4-8 14-11 22-6M50 70c7 5 16 4 22-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <h3>你的推薦會在這裡</h3>
+              <p>選好左邊五個條件，按下「推薦今天吃什麼」，我們會用你的位置找出附近店家。</p>
+            </div>
+
+            <div class="result-loading" id="resultLoading" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <p id="resultLoadingText">正在取得你的位置…</p>
+            </div>
+
+            <div class="result-content" id="resultContent" hidden>
+              <div class="result-content__media">
+                <img id="resultImage" src="assets/images/dish-xiaolongbao.jpg" alt="">
+                <span class="result-content__badge" id="resultBadge">為你推薦</span>
+              </div>
+              <div class="result-content__body">
+                <p class="result-content__dish" id="resultDish"></p>
+                <div class="result-content__title">
+                  <h3 id="resultName"></h3>
+                  <strong id="resultPrice"></strong>
+                </div>
+                <p class="result-content__reason" id="resultReason"></p>
+                <div class="tag-list" id="resultTags"></div>
+                <dl class="result-meta">
+                  <div><dt>在哪裡</dt><dd id="resultAddress"></dd></div>
+                  <div><dt>營業時間</dt><dd id="resultHours"></dd></div>
+                  <div><dt>網路評價</dt><dd id="resultRating"></dd></div>
+                  <div id="resultDistanceRow" hidden><dt>距離</dt><dd id="resultDistance"></dd></div>
+                </dl>
+                <div class="result-content__actions">
+                  <button class="btn btn--primary" id="resultDetail" type="button">查看店家</button>
+                  <button class="btn btn--outline" id="resultMap" type="button">在地圖上定位</button>
+                </div>
+                <p class="result-swap" id="resultSwap" hidden>
+                  <span id="resultSwapText"></span>
+                  <button class="result-swap__btn" id="resultSwapBtn" type="button" hidden>換一個推薦</button>
+                </p>
+                <div class="result-alts" id="resultAlts"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 哪裡買得到 -->
+    <section class="section section--stores" id="stores">
+      <div class="wrap">
+        <div class="section__head section__head--split">
+          <div>
+            <p class="eyebrow">02 / 哪裡買得到</p>
+            <h2>這些地方買得到</h2>
+            <p class="section__lede">全部都是北北基的真實店家，資料來源列在頁尾。點店家可以看到詳細資訊與地圖位置。</p>
+          </div>
+          <label class="search-field">
+            <span class="sr-only">搜尋店家或餐點</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="storeSearch" type="search" placeholder="搜尋店家或餐點" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="store-toolbar">
+          <div class="filter-tabs" id="cityTabs" role="group" aria-label="依城市篩選">
+            <button type="button" class="filter-tab is-active" data-filter="全部" aria-pressed="true">全部</button>
+            <button type="button" class="filter-tab" data-filter="台北" aria-pressed="false">台北</button>
+            <button type="button" class="filter-tab" data-filter="新北" aria-pressed="false">新北</button>
+            <button type="button" class="filter-tab" data-filter="基隆" aria-pressed="false">基隆</button>
+            <button type="button" class="filter-tab filter-tab--fav" data-filter="收藏" aria-pressed="false">收藏</button>
+          </div>
+          <label class="sort-field">
+            <span class="sr-only">排序方式</span>
+            <select id="storeSort">
+              <option value="default">推薦順序</option>
+              <option value="distance">距離我最近</option>
+              <option value="rating">評價高分優先</option>
+              <option value="priceLow">價格低到高</option>
+              <option value="priceHigh">價格高到低</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="store-grid" id="storeGrid"></div>
+        <p class="store-empty" id="storeEmpty" hidden>找不到符合條件的店家，換個城市或關鍵字試試。</p>
+      </div>
+    </section>
+
+    <!-- 地圖 -->
+    <section class="section section--map" id="map">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">03 / 店家地圖</p>
+          <h2>在地圖上找到它</h2>
+          <p class="section__lede">點地圖上的標記或右邊的店家，就能看到位置與詳細資訊；也可以依照城市篩選。</p>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-panel">
+            <div id="leafletMap" role="application" aria-label="北北基店家地圖"></div>
+            <div class="map-fallback" id="mapFallback" hidden>
+              <p>地圖服務目前無法載入。你仍可從下方店家清單開啟 Google 地圖導航。</p>
+            </div>
+            <div class="map-actions">
+              <button class="map-btn" id="locateBtn" type="button">定位我的位置</button>
+              <button class="map-btn" id="resetMapBtn" type="button">查看全部店家</button>
+            </div>
+          </div>
+          <div class="map-list" id="mapList" aria-label="店家清單"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 資料來源 -->
+    <section class="section section--about" id="about">
+      <div class="wrap about-grid">
+        <div>
+          <p class="eyebrow">04 / 資料來源</p>
+          <h2>資料從哪裡來</h2>
+          <p class="about-text">100 家店的名稱、地址、營業時間與價格整理自公開資料，包括《米其林指南》必比登推介名單、新北市觀光旅遊網、食尚玩家、愛食記、店家官網與美食部落格。Google 評價為查詢時的約略分數，會隨時間變動。價格為 2026 年 12 月查證：多數是招牌餐點的單價（例如「$370 / 大碗」、「$70 / 厚餅夾油條」）；鼎泰豐「人均約 $450」與金山鴨肉「合菜人均約 $400」是依菜單估算的每人消費，其他標「約」的則是套餐或估計值，標籤上都會寫清楚是哪一種，實際以店家公告為準。</p>
+          <div class="source-links">
+            <a href="https://guide.michelin.com/tw/zh_TW" target="_blank" rel="noopener">米其林指南 ↗</a>
+            <a href="https://newtaipei.travel/zh-tw/diary/detail/3643" target="_blank" rel="noopener">新北必比登 15 家 ↗</a>
+            <a href="https://supertaste.tvbs.com.tw/food/355946" target="_blank" rel="noopener">食尚玩家雙北必比登 ↗</a>
+            <a href="https://supertaste.tvbs.com.tw/special/347174" target="_blank" rel="noopener">食尚玩家基隆美食 ↗</a>
+            <a href="https://nash.tw/3dachang2026" target="_blank" rel="noopener">Nash 基隆孝三大腸圈 ↗</a>
+            <a href="https://ukuko.com.tw/menu" target="_blank" rel="noopener">油庫口官方網站 ↗</a>
+            <a href="https://alpha-0619.github.io/taiwan-menus/yong-kang-beef-noodles" target="_blank" rel="noopener">Menu Check 菜單整理 ↗</a>
+            <a href="https://nash.tw/liko/" target="_blank" rel="noopener">Nash 李鵠餅店價目表 ↗</a>
+            <a href="https://baliman.tw/blog/post/dintaifung-menu" target="_blank" rel="noopener">baliman 鼎泰豐菜單 ↗</a>
+            <a href="https://icecreamcat.tw/guangxing-tuiku/" target="_blank" rel="noopener">icecreamcat 光興腿庫實訪 ↗</a>
+            <a href="https://kkmurmur.com/wang-shui-cheng" target="_blank" rel="noopener">kkmurmur 王水成老店 ↗</a>
+          </div>
+        </div>
+        <div class="about-note">
+          <h3>推薦怎麼算</h3>
+          <p>按下推薦時會先取得你的位置，算出與每家店的距離；口味、時段、預算、城市與飲食習慣先做篩選，再依距離計分。預算分成三級：未滿 200 元、200–350 元（含）、超過 350 元，200 元與 350 元整都算中價位。不喜歡再按一次「推薦今天吃什麼」，就會依序換到符合條件的下一家，全部輪完才回到第一家；條件一改就重新開始。這是一套規則式推薦，不是實際呼叫 AI 模型。</p>
+          <h3>使用前請注意</h3>
+          <p>價格為 2026 年 12 月查證，之後可能調漲；營業時間與價格都可能變動，出發前建議先以 Google 地圖或店家社群確認。餐點照片為示意用途，實際餐點以店家為準。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer__inner">
+      <div class="footer__brand">
+        <span class="brand__text"><strong>覓食</strong><small>MISHI</small></span>
+        <p>告訴你吃什麼，也告訴你去哪裡買。</p>
+      </div>
+      <nav class="footer__nav" aria-label="頁尾導覽">
+        <a href="#recommend">幫我推薦</a>
+        <a href="#stores">哪裡買得到</a>
+        <a href="#map">店家地圖</a>
+        <a href="#about">資料來源</a>
+      </nav>
+    </div>
+    <div class="wrap footer__legal">
+      <span>© 2026 覓食 MISHI</span>
+      <span>店家資訊整理自公開資料，實際以店家公告為準。</span>
+      <span><a href="photos.html">照片來源與授權</a> · Map tiles © Esri · Map data © OpenStreetMap</span>
+    </div>
+  </footer>
+
+  <!-- 店家詳情 -->
+  <div class="overlay" id="detailOverlay" hidden></div>
+  <div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+    <div class="detail-modal__head">
+      <h2 id="detailTitle"></h2>
+      <button class="icon-btn" id="closeDetail" type="button" aria-label="關閉店家資訊">×</button>
+    </div>
+    <div class="detail-modal__body" id="detailBody"></div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
